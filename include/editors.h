@@ -1,7 +1,8 @@
 #pragma once
 
 #include <magic_enum.hpp>
-#include "imgui.h"
+//#include "imgui.h"
+#include "SKSEMenuFramework.h"
 
 namespace slavetats_ui {
 
@@ -30,12 +31,12 @@ namespace slavetats_ui {
 
 	// Same as ImVec4
 	static inline constexpr std::array skyui_palette_vec4 = [] {
-		std::array<ImVec4, skyui_palette.size()> palette{};
+		std::array<ImGuiMCP::ImVec4, skyui_palette.size()> palette{};
 		float s = 1.0f / 255.0f;
 		for (int i = 0; i < skyui_palette.size(); i++) {
 			auto in = skyui_palette[i];
 			// copied from ImGui
-			palette[i] = ImVec4(
+			palette[i] = ImGuiMCP::ImVec4(
 				((in >> IM_COL32_R_SHIFT) & 0xFF) * s,
 				((in >> IM_COL32_G_SHIFT) & 0xFF) * s,
 				((in >> IM_COL32_B_SHIFT) & 0xFF) * s,

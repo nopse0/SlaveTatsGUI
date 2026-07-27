@@ -1,7 +1,7 @@
-set root="C:\Build\SlaveTatsGUI\SlaveTatsGUI"
+set root="C:\Build\SlaveTatsGUI-MCP\SlaveTatsGUI"
 set pluginsrc=%root%\build\release-msvc
 set configsrc=%root%\config
-set dist=%root%\dist\SlaveTatsGUI
+set dist=%root%\dist\SlaveTatsGUI-MCP
 mkdir %dist%
 mkdir %dist%\SKSE
 mkdir %dist%\SKSE\Plugins

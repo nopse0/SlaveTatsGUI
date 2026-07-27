@@ -17,9 +17,9 @@ message("Using toolchain file ${CMAKE_TOOLCHAIN_FILE}.")
 ## Define project
 ########################################################################################################################
 project(
-        SlaveTatsGUI
-        VERSION 0.2.0
-        DESCRIPTION "SlaveTats GUI."
+        SlaveTatsGUI-MCP
+        VERSION 0.0.1
+        DESCRIPTION "SlaveTats GUI (MCP version)."
         LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -121,7 +121,7 @@ target_include_directories(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME}
         PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu>
+		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/MCP>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/SlaveTatsNG/include>
 		${CLIB_UTIL_INCLUDE_DIRS})
 
@@ -129,7 +129,7 @@ target_link_libraries(${PROJECT_NAME}
         PRIVATE
         nlohmann_json::nlohmann_json
 		unofficial::hash-library
-        ${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/lib/imgui.lib
+        #${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/lib/imgui.lib
         )
 
 target_precompile_headers(${PROJECT_NAME}

@@ -1,6 +1,7 @@
 #include "win_inspector.h"
 
-#include "imgui.h"
+//#include "imgui.h"
+#include "SKSEMenuFramework.h"
 #include "model_and_views.h"
 #include "combos.h"
 
@@ -39,11 +40,10 @@ namespace slavetats_ui {
 			auto& tattoo_ids = applied_tattoos->tattoo_ids().value();
 			auto& overrides = nioverride_model->overrides().value();
 			auto area = area_model->get_area();
-			
-			ImGuiTreeNodeFlags slot_tree_flags = ImGuiTreeNodeFlags_Framed; // | ImGuiTreeNodeFlags_DefaultOpen;
+			ImGuiMCP::ImGuiTreeNodeFlags slot_tree_flags = ImGuiMCP::ImGuiTreeNodeFlags_Framed; // | ImGuiTreeNodeFlags_DefaultOpen;
 
 			auto num_slots = get_num_slots(area);
-			if (ImGui::TreeNodeEx("Slots", slot_tree_flags | ImGuiTreeNodeFlags_DefaultOpen)) {
+			if (ImGuiMCP::TreeNodeEx("Slots", slot_tree_flags | ImGuiMCP::ImGuiTreeNodeFlags_DefaultOpen)) {
 				for (int slot = 0; slot < num_slots; slot++) {
 					// NiOverride display
 					auto override_it = overrides.find(tattoo_key{ area, slot });
@@ -60,133 +60,133 @@ namespace slavetats_ui {
 					if (override_it != overrides.end() || tattoo_fields_opt.has_value()) {
 
 						auto title = std::format("{} {}", magic_enum::enum_name(area), slot);
-						if (ImGui::TreeNodeEx(title.c_str(), slot_tree_flags))
+						if (ImGuiMCP::TreeNodeEx(title.c_str(), slot_tree_flags))
 						{
 							// NiOverride part
 							if (override_it != overrides.end()) {
-								if (ImGui::TreeNodeEx("NiOverride", slot_tree_flags)) {
+								if (ImGuiMCP::TreeNodeEx("NiOverride", slot_tree_flags)) {
 
-									ImGuiTableFlags table_flags = ImGuiTableFlags_Resizable | ImGuiTableFlags_Hideable |
-										ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV;
+									ImGuiMCP::ImGuiTableFlags table_flags = ImGuiMCP::ImGuiTableFlags_Resizable | ImGuiMCP::ImGuiTableFlags_Hideable |
+										ImGuiMCP::ImGuiTableFlags_RowBg | ImGuiMCP::ImGuiTableFlags_BordersOuter | ImGuiMCP::ImGuiTableFlags_BordersV;
 
-									if (ImGui::BeginTable("overrides", 5, table_flags)) {
-										ImGui::TableSetupColumn("key", ImGuiTableColumnFlags_WidthFixed);
-										ImGui::TableSetupColumn("index", ImGuiTableColumnFlags_WidthFixed);
-										ImGui::TableSetupColumn("name", ImGuiTableColumnFlags_WidthFixed);
-										ImGui::TableSetupColumn("type", ImGuiTableColumnFlags_WidthFixed);
-										ImGui::TableSetupColumn("value");
-										ImGui::TableHeadersRow();
+									if (ImGuiMCP::BeginTable("overrides", 5, table_flags)) {
+										ImGuiMCP::TableSetupColumn("key", ImGuiMCP::ImGuiTableColumnFlags_WidthFixed);
+										ImGuiMCP::TableSetupColumn("index", ImGuiMCP::ImGuiTableColumnFlags_WidthFixed);
+										ImGuiMCP::TableSetupColumn("name", ImGuiMCP::ImGuiTableColumnFlags_WidthFixed);
+										ImGuiMCP::TableSetupColumn("type", ImGuiMCP::ImGuiTableColumnFlags_WidthFixed);
+										ImGuiMCP::TableSetupColumn("value");
+										ImGuiMCP::TableHeadersRow();
 
 										for (auto& ovl : override_it->second) {
-											ImGui::TableNextRow();
+											ImGuiMCP::TableNextRow();
 
-											ImGui::TableSetColumnIndex(0);
-											ImGui::TextUnformatted(std::format("{}", ovl.first.key).c_str());
+											ImGuiMCP::TableSetColumnIndex(0);
+											ImGuiMCP::TextUnformatted(std::format("{}", ovl.first.key).c_str());
 
-											ImGui::TableSetColumnIndex(1);
-											ImGui::TextUnformatted(std::format("{}", ovl.first.index).c_str());
+											ImGuiMCP::TableSetColumnIndex(1);
+											ImGuiMCP::TextUnformatted(std::format("{}", ovl.first.index).c_str());
 
 											auto ovl_def = ni_override_definitions.find(ovl.first);
 											if (ovl_def != ni_override_definitions.end()) {
-												ImGui::TableSetColumnIndex(2);
-												ImGui::TextUnformatted(ovl_def->second.name);
+												ImGuiMCP::TableSetColumnIndex(2);
+												ImGuiMCP::TextUnformatted(ovl_def->second.name);
 												switch (ovl_def->second.type) {
 												case ni_override_type::ni_int:
-													ImGui::TableSetColumnIndex(3);
-													ImGui::TextUnformatted("ni_int");
-													ImGui::TableSetColumnIndex(4);
-													ImGui::TextUnformatted(std::format("{}", std::get<int>(ovl.second)).c_str());
+													ImGuiMCP::TableSetColumnIndex(3);
+													ImGuiMCP::TextUnformatted("ni_int");
+													ImGuiMCP::TableSetColumnIndex(4);
+													ImGuiMCP::TextUnformatted(std::format("{}", std::get<int>(ovl.second)).c_str());
 													break;
 												case ni_override_type::ni_float:
-													ImGui::TableSetColumnIndex(3);
-													ImGui::TextUnformatted("ni_float");
-													ImGui::TableSetColumnIndex(4);
-													ImGui::TextUnformatted(std::format("{}", std::get<float>(ovl.second)).c_str());
+													ImGuiMCP::TableSetColumnIndex(3);
+													ImGuiMCP::TextUnformatted("ni_float");
+													ImGuiMCP::TableSetColumnIndex(4);
+													ImGuiMCP::TextUnformatted(std::format("{}", std::get<float>(ovl.second)).c_str());
 													break;
 												case ni_override_type::ni_string:
-													ImGui::TableSetColumnIndex(3);
-													ImGui::TextUnformatted("ni_string");
-													ImGui::TableSetColumnIndex(4);
-													ImGui::TextUnformatted(std::get<std::string>(ovl.second).c_str());
+													ImGuiMCP::TableSetColumnIndex(3);
+													ImGuiMCP::TextUnformatted("ni_string");
+													ImGuiMCP::TableSetColumnIndex(4);
+													ImGuiMCP::TextUnformatted(std::get<std::string>(ovl.second).c_str());
 													break;
 												case ni_override_type::ni_texture_set:
-													ImGui::TableSetColumnIndex(3);
-													ImGui::TextUnformatted("ni_texture_set");
-													ImGui::TableSetColumnIndex(4);
-													ImGui::TextUnformatted("??? texture set ???");
+													ImGuiMCP::TableSetColumnIndex(3);
+													ImGuiMCP::TextUnformatted("ni_texture_set");
+													ImGuiMCP::TableSetColumnIndex(4);
+													ImGuiMCP::TextUnformatted("??? texture set ???");
 													break;
 												}
 											}
 										}
-										ImGui::EndTable();
+										ImGuiMCP::EndTable();
 									}
-									ImGui::TreePop();
+									ImGuiMCP::TreePop();
 								}
 							} // NiOverride part end
 
 							// SlaveTats part
 							if (tattoo_fields_opt.has_value()) {
-								if (ImGui::TreeNodeEx("SlaveTats", slot_tree_flags)) {
-									ImGuiTableFlags table_flags = ImGuiTableFlags_Resizable | ImGuiTableFlags_Hideable |
-										ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV;
-									if (ImGui::BeginTable("overrides", 3, table_flags)) {
-										ImGui::TableSetupColumn("key", ImGuiTableColumnFlags_WidthFixed);
-										ImGui::TableSetupColumn("type", ImGuiTableColumnFlags_WidthFixed);
-										ImGui::TableSetupColumn("value");
-										ImGui::TableHeadersRow();
+								if (ImGuiMCP::TreeNodeEx("SlaveTats", slot_tree_flags)) {
+									ImGuiMCP::ImGuiTableFlags table_flags = ImGuiMCP::ImGuiTableFlags_Resizable | ImGuiMCP::ImGuiTableFlags_Hideable |
+										ImGuiMCP::ImGuiTableFlags_RowBg | ImGuiMCP::ImGuiTableFlags_BordersOuter | ImGuiMCP::ImGuiTableFlags_BordersV;
+									if (ImGuiMCP::BeginTable("overrides", 3, table_flags)) {
+										ImGuiMCP::TableSetupColumn("key", ImGuiMCP::ImGuiTableColumnFlags_WidthFixed);
+										ImGuiMCP::TableSetupColumn("type", ImGuiMCP::ImGuiTableColumnFlags_WidthFixed);
+										ImGuiMCP::TableSetupColumn("value");
+										ImGuiMCP::TableHeadersRow();
 										for (auto& field : *tattoo_fields_opt.value()) {
-											ImGui::TableNextRow();
-											ImGui::TableSetColumnIndex(0);
-											ImGui::TextUnformatted(field.first.c_str());
+											ImGuiMCP::TableNextRow();
+											ImGuiMCP::TableSetColumnIndex(0);
+											ImGuiMCP::TextUnformatted(field.first.c_str());
 											auto& jvalue = field.second;
 											if (jvalue.type == jvalue_type::j_int) {
-												ImGui::TableSetColumnIndex(1);
-												ImGui::TextUnformatted("Int");
-												ImGui::TableSetColumnIndex(2);
-												ImGui::TextUnformatted(std::format("{}", std::get<int>(jvalue.value)).c_str());
+												ImGuiMCP::TableSetColumnIndex(1);
+												ImGuiMCP::TextUnformatted("Int");
+												ImGuiMCP::TableSetColumnIndex(2);
+												ImGuiMCP::TextUnformatted(std::format("{}", std::get<int>(jvalue.value)).c_str());
 											}
 											else if (jvalue.type == jvalue_type::j_float) {
-												ImGui::TableSetColumnIndex(1);
-												ImGui::TextUnformatted("Float");
-												ImGui::TableSetColumnIndex(2);
-												ImGui::TextUnformatted(std::format("{}", std::get<float>(jvalue.value)).c_str());
+												ImGuiMCP::TableSetColumnIndex(1);
+												ImGuiMCP::TextUnformatted("Float");
+												ImGuiMCP::TableSetColumnIndex(2);
+												ImGuiMCP::TextUnformatted(std::format("{}", std::get<float>(jvalue.value)).c_str());
 											}
 											else if (jvalue.type == jvalue_type::j_string) {
-												ImGui::TableSetColumnIndex(1);
-												ImGui::TextUnformatted("String");
-												ImGui::TableSetColumnIndex(2);
-												ImGui::TextUnformatted(std::get<std::string>(jvalue.value).c_str());
+												ImGuiMCP::TableSetColumnIndex(1);
+												ImGuiMCP::TextUnformatted("String");
+												ImGuiMCP::TableSetColumnIndex(2);
+												ImGuiMCP::TextUnformatted(std::get<std::string>(jvalue.value).c_str());
 											}
 											else {
-												ImGui::TableSetColumnIndex(1);
-												ImGui::TextUnformatted(magic_enum::enum_name(jvalue.type).data());
-												ImGui::TableSetColumnIndex(2);
-												ImGui::TextUnformatted("???");
+												ImGuiMCP::TableSetColumnIndex(1);
+												ImGuiMCP::TextUnformatted(magic_enum::enum_name(jvalue.type).data());
+												ImGuiMCP::TableSetColumnIndex(2);
+												ImGuiMCP::TextUnformatted("???");
 											}
 										}
-										ImGui::EndTable();
+										ImGuiMCP::EndTable();
 									}
-									ImGui::TreePop();
+									ImGuiMCP::TreePop();
 								}
 
 							}
 
-							ImGui::TreePop();
+							ImGuiMCP::TreePop();
 						}
 					}
 				}
 
-				ImGui::TreePop();
+				ImGuiMCP::TreePop();
 			}
 		}
 	}
 
-	void win_inspector_render(bool* window_shown) {
+	void widget_inspector_render() {
 
-		if (!ImGui::Begin("[SlaveTats] Inspector", window_shown)) {
-			ImGui::End();
-			return;
-		}
+		//if (!ImGuiMCP::Begin("[SlaveTats] Inspector", window_shown)) {
+		//	ImGuiMCP::End();
+		//	return;
+		//}
 
 		//std::thread t1
 		//{
@@ -194,7 +194,7 @@ namespace slavetats_ui {
 
 		static win_inspector_models* models = new win_inspector_models();
 
-		ImGui::PushID("win_inspector");
+		ImGuiMCP::PushID("win_inspector");
 
 		slavetats_model_t::GetSingleton()->refresh();
 
@@ -202,18 +202,18 @@ namespace slavetats_ui {
 
 		// Show tattoo version of the selected actor
 		if (!models->actor_tattoos_model->tattoo_version().empty()) {
-			ImGui::SameLine();
-			ImGui::Text("(v%s)", models->actor_tattoos_model->tattoo_version().c_str());
+			ImGuiMCP::SameLine();
+			ImGuiMCP::Text("(v%s)", models->actor_tattoos_model->tattoo_version().c_str());
 		}
 
-		ImGui::SameLine();
+		ImGuiMCP::SameLine();
 		combo_area_selector_render(models->area_model);
 
 		tree_overlay_infos_render(models->area_model, models->actor_tattoos_model, models->nioverride_model);
 
-		ImGui::PopID();
+		ImGuiMCP::PopID();
 
-		ImGui::End();
+		// ImGuiMCP::End();
 
 
 		//            }
