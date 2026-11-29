@@ -182,9 +182,9 @@ namespace slavetats_ui {
 					ImGuiMCP::Text(text.c_str());
 
 					if (ImGuiMCP::Button("OK", ImGuiMCP::ImVec2(120, 0))) {
-						int new_tattoo = slavetats::add_and_get_tattoo(actor, tattoo.tattoo_id, slot_info.slot_num);
+						bool err = slavetats::add_and_get_tattoo(actor, tattoo.tattoo_id, slot_info.slot_num);
 						ImGuiMCP::CloseCurrentPopup();
-						if (new_tattoo) {
+						if (!err) {
 							ImGuiMCP::OpenPopup(idSuccess);
 						}
 						else
@@ -258,9 +258,9 @@ namespace slavetats_ui {
 					ImGuiMCP::Text(text.c_str());
 
 					if (ImGuiMCP::Button("OK", ImGuiMCP::ImVec2(120, 0))) {
-						int new_tattoo = slavetats::add_and_get_tattoo(actor, tattoo.tattoo_id, slot_info.slot_num);
+						bool err = slavetats::add_and_get_tattoo(actor, tattoo.tattoo_id, slot_info.slot_num);
 						ImGuiMCP::CloseCurrentPopup();
-						if (new_tattoo) {
+						if (!err) {
 							ImGuiMCP::OpenPopup(idSuccess);
 						}
 						else
@@ -301,12 +301,12 @@ namespace slavetats_ui {
 					ImGuiMCP::Text(text.c_str());
 
 					if (ImGuiMCP::Button("OK", ImGuiMCP::ImVec2(120, 0))) {
-						int new_tattoo = 0;
+						bool err = false;
 						if (!slavetats::tattoo_matches(tattoo.tattoo_id, slot_info.tattoo_id)) {
-							new_tattoo = slavetats::add_and_get_tattoo(actor, tattoo.tattoo_id, slot_info.slot_num);
+							err = slavetats::add_and_get_tattoo(actor, tattoo.tattoo_id, slot_info.slot_num);
 						}
 						ImGuiMCP::CloseCurrentPopup();
-						if (new_tattoo) {
+						if (!err) {
 							ImGuiMCP::OpenPopup(idSuccess);
 						}
 						else

@@ -34,13 +34,13 @@ configure_file(
         ${CMAKE_CURRENT_BINARY_DIR}/version.rc
         @ONLY)
 
-file(
-	GLOB_RECURSE
-	headers_extern
-	CONFIGURE_DEPENDS
-		"${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/*.h"
-		"${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/*.hpp"
-)     
+#file(
+#	GLOB_RECURSE
+#	headers_extern
+#	CONFIGURE_DEPENDS
+#		"${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/*.h"
+#		"${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/*.hpp"
+#)     
 
 set(headers_extern ${headers_extern}
    "${CMAKE_CURRENT_SOURCE_DIR}/extern/SlaveTatsNG/include/config.h"
