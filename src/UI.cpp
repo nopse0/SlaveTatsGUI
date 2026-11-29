@@ -8,40 +8,33 @@
 #include "win_inspector.h"
 
 namespace slavetats_ui {
-    
-    //void __stdcall render_inspector() {
-    //    bool window_shown;
-    //    win_inspector_render(&window_shown);
-    //}
-
-    //void __stdcall render_apply_remove() {
-    //    win_actor_editor_render();
-    //}
-
-    //void __stdcall render_field_editor() {
-    //    bool window_shown = true;
-    //    win_field_editor_render(&window_shown);
-    //}
-
-    /*
-    void __stdcall render_test() {
-        if (ImGuiMCP::Button("Open Window")) {
-            logger::info("render_test #1: MCP_apply_remove_window->IsOpen = {}", (bool)MCP_apply_remove_window->IsOpen);
-            MCP_apply_remove_window->IsOpen = true;
-            logger::info("render_test #2: MCP_apply_remove_window->IsOpen = {}", (bool)MCP_apply_remove_window->IsOpen);
-        }
-    }
-    */
 
     SKSEMenuFramework::Model::WindowInterface* MCP_inspector_window = nullptr;
     SKSEMenuFramework::Model::WindowInterface* MCP_field_editor_window = nullptr;
     void __stdcall render_main() {
-        if (ImGuiMCP::Button("Inspector")) {
-            MCP_inspector_window->IsOpen = true;
-        }
-        if (ImGuiMCP::Button("Field Editor")) {
-            MCP_field_editor_window->IsOpen = true;
-        }
+        auto toggle_button = [](const char* label, std::atomic<bool>& is_open) {
+            const bool was_open = is_open.load();
+            if (was_open) {
+                ImGuiMCP::PushStyleColor(
+                    ImGuiMCP::ImGuiCol_Button,
+                    *ImGuiMCP::GetStyleColorVec4(ImGuiMCP::ImGuiCol_ButtonActive)
+                );
+            }
+
+            if (ImGuiMCP::Button(label)) {
+                is_open.store(!was_open);
+            }
+
+            if (was_open) {
+                ImGuiMCP::PopStyleColor();
+            }
+            };
+
+        toggle_button("Inspector", MCP_inspector_window->IsOpen);
+        ImGuiMCP::SameLine();
+        toggle_button("Field Editor", MCP_field_editor_window->IsOpen);
+
+        ImGuiMCP::Separator();
         widget_actor_editor_render();
     }
 
