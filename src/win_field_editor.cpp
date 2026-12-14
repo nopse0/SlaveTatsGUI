@@ -434,7 +434,7 @@ namespace slavetats_ui {
 
 		ImGuiMCP::PushID("win_field_editor");
 
-		slavetats_model_t::GetSingleton()->refresh();
+		slavetats_model_t::get_instance().refresh();
 
 		combo_actor_selector_render(models->actor_model);
 

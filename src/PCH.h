@@ -1,5 +1,6 @@
 #pragma once
 
+/*
 #include <RE/Skyrim.h>
 #include <SKSE/SKSE.h>
 #undef cdecl // Workaround for Clang 14 CMake configure error.
@@ -8,11 +9,25 @@
 #include <spdlog/sinks/msvc_sink.h>
 #include <fmt/format.h>
 
-#include <ClibUtil/singleton.hpp>
-#include <ClibUtil/simpleINI.hpp>
-
 #include <latch>
+*/
 
+#include <RE/Skyrim.h>
+#include <SKSE/SKSE.h>
+#include <SimpleIni.h>
+//#include <SKSEMenuFramework.h>
+#include <spdlog/pattern_formatter.h>
+//#ifndef _Windows_
+//	#define _Windows_
+//#endif
+//#include "FrontierAPI.h"
+#include <latch>
+#include <gsl/util>
+
+
+using namespace std::string_view_literals;
+
+/*
 template <>
 struct fmt::formatter<RE::BSFixedString>
 {
@@ -41,6 +56,7 @@ struct fmt::formatter<RE::BSFixedString>
 		return fmt::format_to(ctx.out(), "{}", v.data());
 	}
 };
+*/
 
 // Compatible declarations with other sample projects.
 #define DLLEXPORT __declspec(dllexport)

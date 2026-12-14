@@ -6,8 +6,8 @@ namespace slavetats_ui {
 
 	void combo_actor_selector_render(actor_model_t* actor_model) {
 		ImGuiMCP::PushID("combo_actor_selector");
-		auto& actors = actor_scanner_model::GetSingleton()->actors();
-		auto& actor_labels = actor_scanner_model::GetSingleton()->actor_labels();
+		auto& actors = actor_scanner_model::get_instance().actors();
+		auto& actor_labels = actor_scanner_model::get_instance().actor_labels();
 		auto actor = actor_model->get_actor();
 
 		std::string preview_value("<Select an actor>");

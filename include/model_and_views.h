@@ -1,6 +1,5 @@
 #pragma once
 
-#include <CLibUtil/singleton.hpp>
 #include <magic_enum_containers.hpp>
 #include "nioverride_utils.h"
 #include <tattoo_field_db.h>
@@ -84,7 +83,7 @@ namespace slavetats_ui {
 			periodic_refresh = 1,
 		};
 	}
-	class slavetats_model_t : public clib_util::singleton::ISingleton<slavetats_model_t>, 
+	class slavetats_model_t : public singleton<slavetats_model_t>, 
 		public interests_manager< _slavetats_model::dirty_flags, slavetats_model_t> {
 	private:
 		std::chrono::time_point<std::chrono::steady_clock> last_refresh;
@@ -105,7 +104,7 @@ namespace slavetats_ui {
 			updated = 1,
 		};
 	}
-	class installed_tattoos_model_t : public clib_util::singleton::ISingleton<installed_tattoos_model_t>,
+	class installed_tattoos_model_t : public singleton<installed_tattoos_model_t>,
 		public interests_manager< _installed_tattoos_model::dirty_flags, installed_tattoos_model_t>
 	{
 	public:
@@ -128,7 +127,7 @@ namespace slavetats_ui {
 		const area_section_tattoo_names_t& installed_tattoo_names();
 	};
 
-	class actor_scanner_model : public clib_util::singleton::ISingleton<actor_scanner_model>
+	class actor_scanner_model : public singleton<actor_scanner_model>
 	{
 	private:
 		slavetats_model_t::interest_handle slavetats_model_registered = 0;

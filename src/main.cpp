@@ -4,6 +4,7 @@
 #include "config.h"
 #include "UI.h"
 #include "spdlog/cfg/helpers.h"
+#include "spdlog/sinks/sink.h"
 
 namespace
 {
@@ -19,32 +20,6 @@ namespace
 		}
 		return pluginName;
 	}
-
-	/*
-	void initialize_logging()
-	{
-		auto path = logger::log_directory();
-		if (!path) {
-			SKSE::stl::report_and_fail("Failed to find standard logging directory"sv);
-		}
-
-		auto pluginName = SKSE::PluginDeclaration::GetSingleton()->GetName();
-		*path /= fmt::format(FMT_STRING("{}.log"), pluginName);
-
-		auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true);
-
-		auto log = std::make_shared<spdlog::logger>("global log"s, std::move(sink));
-
-		log->set_level(spdlog::level::info);
-		log->flush_on(spdlog::level::info);
-
-		spdlog::set_default_logger(std::move(log));
-		spdlog::set_pattern("[%H:%M:%S:%e] %v"s);
-
-		auto pluginVersion = SKSE::PluginDeclaration::GetSingleton()->GetVersion();
-		logger::info(FMT_STRING("{} v{}"), pluginName, pluginVersion.string());
-	}
-	*/
 
 	void InitializeLoggers()
 	{
@@ -152,7 +127,7 @@ namespace slavetats_ng
 	const char* const config_file = "data/skse/plugins/SlaveTatsNG/SlaveTatsNG.ini";
 }
 
-extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
+extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 
@@ -160,20 +135,26 @@ extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_s
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
 
-	// Duplicated from SlaveTatsNG, not nice
-	CSimpleIniA config;
-	SI_Error    rc = config.LoadFile(slavetats_ng::config_file);
+	CSimpleIniA ini;
+	SI_Error rc = ini.LoadFile(slavetats_ng::config_file);
 	logger::info("Load {}, result = {}", slavetats_ng::config_file, rc);
-	auto& ini = slavetats_ng::config::Config::get_instance();
-	logger::info("blank_texture_name = {}", ini.blank_texture_name);
-	if (rc >= 0) {
-		clib_util::ini::get_value(config, ini.skee_dll_name, "Config", "skeeDllName", ";");
-		logger::info("skee_dll_name = {}", ini.skee_dll_name);
-		clib_util::ini::get_value(config, ini.blank_texture_name, "Config", "blankTextureName", ";");
-		logger::info("blank_texture_name = {}", ini.blank_texture_name);
-		clib_util::ini::get_value(config, ini.use_vmhook, "Config", "vmHook", ";");
-		logger::info("blank_texture_name = {}", ini.blank_texture_name);
+	auto config = &slavetats_ng::config::Config::get_instance();
+	logger::info("default blank_texture_name = {}", config->blank_texture_name);
+	spdlog::level::level_enum level = spdlog::level::info;
+	if (rc == SI_OK) {
+		//InitializeLoggers(&ini);
+		config->skee_dll_name = ini.GetValue("Config", "skeeDllName", config->skee_dll_name.c_str());
+		config->blank_texture_name = ini.GetValue("Config", "blankTextureName", config->blank_texture_name.c_str());
+		std::string vmHookStr = ini.GetValue("Config", "vmHook", config->use_vmhook ? "true" : "false");
+		config->use_vmhook = (vmHookStr == "true" || vmHookStr == "1");
 	}
+	logger::info("skee_dll_name {}, blank_texture_name {}, use_vmhook {}",
+		config->skee_dll_name,
+		config->blank_texture_name,
+		config->use_vmhook
+		//config->slavetats_compatibility
+	);
+
 
 	const auto messaging = SKSE::GetMessagingInterface();
 	messaging->RegisterListener(messaging_hook);

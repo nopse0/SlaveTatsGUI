@@ -10,13 +10,19 @@
         "plugin": {
             "description": "Build the SKSE plugin.",
           "dependencies": [
-            "commonlibsse-ng",
+            "directxtk",
+            "directxmath",
             "fmt",
             "spdlog",
-            "clib-util",
+            "rapidcsv",
+            "xbyak",
             "nlohmann-json",
-            "hash-library",
-            "magic-enum"
+            "simpleini",
+            "toml11",
+            "catch2",
+            "magic-enum",
+            "ms-gsl",
+            "hash-library"
           ]
         }
     },

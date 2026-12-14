@@ -49,7 +49,7 @@ namespace slavetats_ui {
 	void combo_section_selector_render(area_model_t* area_model, selected_section_model_t* selected_section_model) {
 		ImGuiMCP::PushID("combo_section_selector");
 	
-		installed_tattoos_model_t* installed_tattoos_model = installed_tattoos_model_t::GetSingleton();
+		installed_tattoos_model_t* installed_tattoos_model = &installed_tattoos_model_t::get_instance();
 
 		tattoo_area area = area_model->get_area();
 		if (area != tattoo_area::no_value) {
@@ -90,7 +90,7 @@ namespace slavetats_ui {
 		tattoo_in_section_model_t* tattoo_in_section_model) {
 		ImGuiMCP::PushID("combo_tattoo_in_section_selector");
 	
-		installed_tattoos_model_t* installed_tattoos_model = installed_tattoos_model_t::GetSingleton();
+		installed_tattoos_model_t* installed_tattoos_model = &installed_tattoos_model_t::get_instance();
 
 		tattoo_area area = area_model->get_area();
 		if (area != tattoo_area::no_value) {
@@ -339,7 +339,7 @@ namespace slavetats_ui {
 
 		ImGuiMCP::PushID("win_actor_editor");
 
-		slavetats_model_t::GetSingleton()->refresh();
+		slavetats_model_t::get_instance().refresh();
 
 		combo_actor_selector_render(models->actor_model);
 
