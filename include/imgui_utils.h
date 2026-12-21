@@ -1,9 +1,10 @@
 #pragma once
 
-#include "imgui.h"
+// #include "imgui.h"
+#include "SKSEMenuFramework.h"
 
 namespace slavetats_ui {
-	void begin_confirmation_popups(ImGuiID* successPopupId, ImGuiID* errorPopupId, bool* onSuccess);
+	void begin_confirmation_popups(ImGuiMCP::ImGuiID* successPopupId, ImGuiMCP::ImGuiID* errorPopupId, bool* onSuccess);
 
 	inline constexpr uint32_t ABGRtoARGB(uint32_t abgr) {
 		uint32_t rgb = abgr & 0xff;
@@ -15,6 +16,9 @@ namespace slavetats_ui {
 	inline constexpr uint32_t ARGBtoABGR(uint32_t argb) {
 		return ABGRtoARGB(argb); // same algorithm
 	}
+
+	// GetCenter is not defined in SKSEMenuFramework, so we define it here
+	inline ImGuiMCP::ImVec2 GetCenter(const ImGuiMCP::ImGuiViewport* v) { return ImGuiMCP::ImVec2(v->Pos.x + v->Size.x * 0.5f, v->Pos.y + v->Size.y * 0.5f); }
 
 }
 

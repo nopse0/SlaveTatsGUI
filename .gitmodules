@@ -1,3 +1,6 @@
 [submodule "extern/SlaveTatsNG"]
 	path = extern/SlaveTatsNG
 	url = https://github.com/nopse0/SlaveTatsNG.git
+[submodule "extern/CommonLibSSE-NG"]
+	path = extern/CommonLibSSE-NG
+	url = https://github.com/alandtse/CommonLibSSE-NG.git

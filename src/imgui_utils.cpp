@@ -1,29 +1,30 @@
 #include "imgui_utils.h"
-#include "imgui.h"
+//#include "imgui.h"
+#include "SKSEMenuFramework.h"
 
 namespace slavetats_ui {
 
-	void begin_confirmation_popups(ImGuiID* successPopupId, ImGuiID* errorPopupId, bool* onSuccess) {
-		*successPopupId = ImGui::GetID("Success");
-		if (ImGui::BeginPopupModal("Success", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	void begin_confirmation_popups(ImGuiMCP::ImGuiID* successPopupId, ImGuiMCP::ImGuiID* errorPopupId, bool* onSuccess) {
+		*successPopupId = ImGuiMCP::GetID("Success");
+		if (ImGuiMCP::BeginPopupModal("Success", nullptr, ImGuiMCP::ImGuiWindowFlags_AlwaysAutoResize))
 		{
 			*onSuccess = false;
-			ImGui::Text("Operation was successful.");
-			if (ImGui::Button("Close", ImVec2(120, 0))) {
+			ImGuiMCP::Text("Operation was successful.");
+			if (ImGuiMCP::Button("Close", ImGuiMCP::ImVec2(120, 0))) {
 				*onSuccess = true;
-				ImGui::CloseCurrentPopup();
+				ImGuiMCP::CloseCurrentPopup();
 			}
-			ImGui::EndPopup();
+			ImGuiMCP::EndPopup();
 		}
 
-		*errorPopupId = ImGui::GetID("Error");
-		if (ImGui::BeginPopupModal("Error", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		*errorPopupId = ImGuiMCP::GetID("Error");
+		if (ImGuiMCP::BeginPopupModal("Error", nullptr, ImGuiMCP::ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			ImGui::Text("Operation failed !!!");
-			if (ImGui::Button("Close", ImVec2(120, 0))) {
-				ImGui::CloseCurrentPopup();
+			ImGuiMCP::Text("Operation failed !!!");
+			if (ImGuiMCP::Button("Close", ImGuiMCP::ImVec2(120, 0))) {
+				ImGuiMCP::CloseCurrentPopup();
 			}
-			ImGui::EndPopup();
+			ImGuiMCP::EndPopup();
 		}
 	}
 

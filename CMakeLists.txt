@@ -17,9 +17,9 @@ message("Using toolchain file ${CMAKE_TOOLCHAIN_FILE}.")
 ## Define project
 ########################################################################################################################
 project(
-        SlaveTatsGUI
+        SlaveTatsGUI-MCP
         VERSION 0.2.0
-        DESCRIPTION "SlaveTats GUI."
+        DESCRIPTION "SlaveTats GUI (MCP version)."
         LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -27,20 +27,17 @@ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
-include(GNUInstallDirs)
+add_subdirectory(extern/commonlibsse-ng)
+target_compile_definitions(commonlib-shared PRIVATE SPDLOG_WCHAR_TO_UTF8_SUPPORT)
+include(${CMAKE_CURRENT_SOURCE_DIR}/extern/commonlibsse-ng/cmake/CommonLibSSE.cmake)
+
+set(PROJECT_FRIENDLY_NAME "SlaveTatsGUI-MCP")
 
 configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/cmake/version.rc.in
         ${CMAKE_CURRENT_BINARY_DIR}/version.rc
         @ONLY)
 
-file(
-	GLOB_RECURSE
-	headers_extern
-	CONFIGURE_DEPENDS
-		"${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/*.h"
-		"${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/*.hpp"
-)     
 
 set(headers_extern ${headers_extern}
    "${CMAKE_CURRENT_SOURCE_DIR}/extern/SlaveTatsNG/include/config.h"
@@ -101,36 +98,38 @@ set(sources ${sources}
 ########################################################################################################################
 ## Configure target DLL
 ########################################################################################################################
-find_package(CommonLibSSE CONFIG REQUIRED)
-find_path(CLIB_UTIL_INCLUDE_DIRS "ClibUtil/utils.hpp")
+find_package(directxtk CONFIG REQUIRED)
+find_package(magic_enum CONFIG REQUIRED)
+find_package(xbyak CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(unofficial-hash-library)
-find_package(magic_enum CONFIG REQUIRED)
+find_path(SIMPLEINI_INCLUDE_DIRS "SimpleIni.h")
+
 
 add_commonlibsse_plugin(${PROJECT_NAME} SOURCES ${headers} ${sources})
 add_library("${PROJECT_NAME}::${PROJECT_NAME}" ALIAS "${PROJECT_NAME}")
 
-target_include_directories(${PROJECT_NAME}
-        PRIVATE
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/src>
-		$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/cmake>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/cmake>
-        $<INSTALL_INTERFACE:src>)
+#target_include_directories(${PROJECT_NAME}
+#        PRIVATE
+#        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+#        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/src>
+#		$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/cmake>
+#        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/cmake>
+#        $<INSTALL_INTERFACE:src>)
 
 target_include_directories(${PROJECT_NAME}
         PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/SlaveTatsNG/include>
-		${CLIB_UTIL_INCLUDE_DIRS})
+		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/MCP>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extern/SlaveTatsNG/include>)
 
 target_link_libraries(${PROJECT_NAME}
         PRIVATE
-        nlohmann_json::nlohmann_json
+		magic_enum::magic_enum
+		xbyak::xbyak
+		nlohmann_json::nlohmann_json
 		unofficial::hash-library
-        ${CMAKE_CURRENT_SOURCE_DIR}/extern/catmenu/lib/imgui.lib
-        )
+)
 
 target_precompile_headers(${PROJECT_NAME}
         PRIVATE

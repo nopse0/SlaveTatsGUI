@@ -41,7 +41,7 @@ namespace slavetats_ui {
 	//################################################################################################################
 	
 	installed_tattoos_model_t::installed_tattoos_model_t() {
-		slavetats_model_registered = slavetats_model_t::GetSingleton()->interest_register(
+		slavetats_model_registered = slavetats_model_t::get_instance().interest_register(
 			slavetats_model_t::interest_mask{
 				slavetats_model_t::dirty_flags::periodic_refresh
 			});
@@ -49,7 +49,7 @@ namespace slavetats_ui {
 	}
 
 	installed_tattoos_model_t::~installed_tattoos_model_t() {
-		slavetats_model_t::GetSingleton()->interest_unregister(slavetats_model_registered);
+		slavetats_model_t::get_instance().interest_unregister(slavetats_model_registered);
 	}
 
 	void installed_tattoos_model_t::init() {
@@ -61,7 +61,7 @@ namespace slavetats_ui {
 	}
 
 	void installed_tattoos_model_t::update() {
-		auto dirty = slavetats_model_t::GetSingleton()->test_and_clear_dirty(slavetats_model_registered);
+		auto dirty = slavetats_model_t::get_instance().test_and_clear_dirty(slavetats_model_registered);
 		if (dirty) {
 			init();
 		}
@@ -80,7 +80,7 @@ namespace slavetats_ui {
 	//#########################################################################################################
 
 	actor_scanner_model::actor_scanner_model() {
-		slavetats_model_registered = slavetats_model_t::GetSingleton()->interest_register(
+		slavetats_model_registered = slavetats_model_t::get_instance().interest_register(
 			slavetats_model_t::interest_mask{
 				slavetats_model_t::dirty_flags::periodic_refresh
 			});
@@ -88,7 +88,7 @@ namespace slavetats_ui {
 	}
 
 	actor_scanner_model::~actor_scanner_model() {
-		slavetats_model_t::GetSingleton()->interest_unregister(slavetats_model_registered);
+		slavetats_model_t::get_instance().interest_unregister(slavetats_model_registered);
 	}
 	
 	void actor_scanner_model::init() {
@@ -101,7 +101,7 @@ namespace slavetats_ui {
 	}
 
 	void actor_scanner_model::update() {
-		bool dirty_st = slavetats_model_t::GetSingleton()->test_and_clear_dirty(slavetats_model_registered);
+		bool dirty_st = slavetats_model_t::get_instance().test_and_clear_dirty(slavetats_model_registered);
 
 		bool refresh = dirty_st;
 
@@ -176,7 +176,7 @@ namespace slavetats_ui {
 			actor_model_t::interest_mask{
 				actor_model_t::dirty_flags::selected_actor
 			});
-		slavetats_model_registered = slavetats_model_t::GetSingleton()->interest_register(
+		slavetats_model_registered = slavetats_model_t::get_instance().interest_register(
 			slavetats_model_t::interest_mask{
 				slavetats_model_t::dirty_flags::periodic_refresh
 			});
@@ -198,11 +198,11 @@ namespace slavetats_ui {
 
 	nioverride_model_t::~nioverride_model_t() {
 		actor_model->interest_unregister(actor_model_registered);
-		slavetats_model_t::GetSingleton()->interest_unregister(slavetats_model_registered);
+		slavetats_model_t::get_instance().interest_unregister(slavetats_model_registered);
 	}
 
 	void nioverride_model_t::update() {
-		bool dirty_st = slavetats_model_t::GetSingleton()->test_and_clear_dirty(slavetats_model_registered);
+		bool dirty_st = slavetats_model_t::get_instance().test_and_clear_dirty(slavetats_model_registered);
 		bool dirty_a = actor_model->test_and_clear_dirty(actor_model_registered);
 		
 		bool refresh = dirty_st || dirty_a;
@@ -224,7 +224,7 @@ namespace slavetats_ui {
 			actor_model_t::interest_mask{
 				actor_model_t::dirty_flags::selected_actor
 			});
-		slavetats_model_registered = slavetats_model_t::GetSingleton()->interest_register(
+		slavetats_model_registered = slavetats_model_t::get_instance().interest_register(
 			slavetats_model_t::interest_mask{
 				slavetats_model_t::dirty_flags::periodic_refresh
 			});
@@ -233,7 +233,7 @@ namespace slavetats_ui {
 
 	applied_tattoos_model_t::~applied_tattoos_model_t() {
 		actor_model->interest_unregister(actor_model_registered);
-		slavetats_model_t::GetSingleton()->interest_unregister(slavetats_model_registered);
+		slavetats_model_t::get_instance().interest_unregister(slavetats_model_registered);
 	}
 
 	void applied_tattoos_model_t::init() {
@@ -261,7 +261,7 @@ namespace slavetats_ui {
 
 	void applied_tattoos_model_t::update() {
 
-		bool dirty_st = slavetats_model_t::GetSingleton()->test_and_clear_dirty(slavetats_model_registered);
+		bool dirty_st = slavetats_model_t::get_instance().test_and_clear_dirty(slavetats_model_registered);
 		bool dirty_a = actor_model->test_and_clear_dirty(actor_model_registered);
 
 		bool refresh = dirty_st || dirty_a;
@@ -414,7 +414,7 @@ namespace slavetats_ui {
 			area_model_t::interest_mask{
 				area_model_t::dirty_flags::selected_area
 			});
-		installed_tattoos_model_registered = installed_tattoos_model_t::GetSingleton()->interest_register(
+		installed_tattoos_model_registered = installed_tattoos_model_t::get_instance().interest_register(
 			installed_tattoos_model_t::interest_mask {
 				installed_tattoos_model_t::dirty_flags::updated
 			});
@@ -423,7 +423,7 @@ namespace slavetats_ui {
 	
 	selected_section_model_t::~selected_section_model_t() {
 		_area_model->interest_unregister(area_model_registered);
-		installed_tattoos_model_t::GetSingleton()->interest_unregister(installed_tattoos_model_registered);
+		installed_tattoos_model_t::get_instance().interest_unregister(installed_tattoos_model_registered);
 	}
 	
 	void selected_section_model_t::init() {
@@ -433,8 +433,8 @@ namespace slavetats_ui {
 				set_dirty(interest_mask{ dirty_flags::updated });
 			}
 			else {
-				auto area_it = installed_tattoos_model_t::GetSingleton()->installed_tattoo_names().find(_selected_section.value().area);
-				if (area_it == installed_tattoos_model_t::GetSingleton()->installed_tattoo_names().end()) {
+				auto area_it = installed_tattoos_model_t::get_instance().installed_tattoo_names().find(_selected_section.value().area);
+				if (area_it == installed_tattoos_model_t::get_instance().installed_tattoo_names().end()) {
 					_selected_section.reset();
 					set_dirty(interest_mask{ dirty_flags::updated });
 				}
@@ -451,7 +451,7 @@ namespace slavetats_ui {
 
 	void selected_section_model_t::update() {
 		bool dirty_a = _area_model->test_and_clear_dirty(area_model_registered);
-		bool dirty_i = installed_tattoos_model_t::GetSingleton()->test_and_clear_dirty(installed_tattoos_model_registered);
+		bool dirty_i = installed_tattoos_model_t::get_instance().test_and_clear_dirty(installed_tattoos_model_registered);
 
 		bool refresh = dirty_a || dirty_i;
 
@@ -478,7 +478,7 @@ namespace slavetats_ui {
 			area_model_t::interest_mask{
 				area_model_t::dirty_flags::selected_area
 			});
-		installed_tattoos_model_registered = installed_tattoos_model_t::GetSingleton()->interest_register(
+		installed_tattoos_model_registered = installed_tattoos_model_t::get_instance().interest_register(
 			installed_tattoos_model_t::interest_mask{
 				installed_tattoos_model_t::dirty_flags::updated
 			});
@@ -491,7 +491,7 @@ namespace slavetats_ui {
 
 	tattoo_in_section_model_t::~tattoo_in_section_model_t() {
 		_area_model->interest_unregister(area_model_registered);
-		installed_tattoos_model_t::GetSingleton()->interest_unregister(installed_tattoos_model_registered);
+		installed_tattoos_model_t::get_instance().interest_unregister(installed_tattoos_model_registered);
 		_selected_section_model->interest_unregister(selected_section_model_registered);
 	}
 
@@ -500,8 +500,8 @@ namespace slavetats_ui {
 			if (_area_model->get_area() != _selected_tattoo.value().area)
 				_selected_tattoo.reset();
 			else {
-				auto area_it = installed_tattoos_model_t::GetSingleton()->installed_tattoo_names().find(_selected_tattoo.value().area);
-				if (area_it == installed_tattoos_model_t::GetSingleton()->installed_tattoo_names().end())
+				auto area_it = installed_tattoos_model_t::get_instance().installed_tattoo_names().find(_selected_tattoo.value().area);
+				if (area_it == installed_tattoos_model_t::get_instance().installed_tattoo_names().end())
 					_selected_tattoo.reset();
 				else {
 					auto section_it = area_it->second.find(_selected_tattoo.value().section);
@@ -519,7 +519,7 @@ namespace slavetats_ui {
 
 	void tattoo_in_section_model_t::update() {
 		bool dirty_a = _area_model->test_and_clear_dirty(area_model_registered);
-		bool dirty_i = installed_tattoos_model_t::GetSingleton()->test_and_clear_dirty(installed_tattoos_model_registered);
+		bool dirty_i = installed_tattoos_model_t::get_instance().test_and_clear_dirty(installed_tattoos_model_registered);
 		bool dirty_s = _selected_section_model->test_and_clear_dirty(selected_section_model_registered);
 
 		bool refresh = dirty_a || dirty_i || dirty_s;

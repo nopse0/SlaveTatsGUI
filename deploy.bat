@@ -1,6 +1,6 @@
-set root="C:\Build\SlaveTatsGUI\SlaveTatsGUI"
+set root="C:\Build\SlaveTatsGUI-MCP\SlaveTatsGUI"
 rem set dest="F:\Games\Skyrim-1.6.1170"
-set dest="D:\Games\Skyrim-1.5.97"
+set dest="D:\Games\Skyrim-1.6.1170-shattered"
 set configsrc=%root%\config
 rem set pluginsrc=%root%\build\debug-msvc
 set pluginsrc=%root%\build\release-msvc
