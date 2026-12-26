@@ -6,7 +6,7 @@ message("Using toolchain file ${CMAKE_TOOLCHAIN_FILE}.")
 ########################################################################################################################
 project(
         SlaveTatsGUI-MCP
-        VERSION 0.2.0
+        VERSION 0.3.0
         DESCRIPTION "SlaveTats GUI (MCP version)."
         LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
