@@ -1,16 +1,18 @@
 #include "tattoo_field_db.h"
 #include "UI.h"
-//#include "window_field_editor.h"
-//#include "window_inspector.h"
-//#include "window_apply_remove.h"
+#include "nioverride.h"
 #include "win_actor_editor.h"
 #include "win_field_editor.h"
 #include "win_inspector.h"
+#include "win_shader.h"
 
 namespace slavetats_ui {
 
     SKSEMenuFramework::Model::WindowInterface* MCP_inspector_window = nullptr;
     SKSEMenuFramework::Model::WindowInterface* MCP_field_editor_window = nullptr;
+    SKSEMenuFramework::Model::WindowInterface* MCP_shader_1st_window = nullptr;
+    SKSEMenuFramework::Model::WindowInterface* MCP_shader_3rd_window = nullptr;
+
     void __stdcall render_main() {
         auto toggle_button = [](const char* label, std::atomic<bool>& is_open) {
             const bool was_open = is_open.load();
@@ -33,6 +35,12 @@ namespace slavetats_ui {
         toggle_button("Inspector", MCP_inspector_window->IsOpen);
         ImGuiMCP::SameLine();
         toggle_button("Field Editor", MCP_field_editor_window->IsOpen);
+        if (slavetats_ng::skee::override_interface) {
+            ImGuiMCP::SameLine();
+            toggle_button("Shader Props (3rd)", MCP_shader_3rd_window->IsOpen);
+            ImGuiMCP::SameLine();
+            toggle_button("Shader Props (1st)", MCP_shader_1st_window->IsOpen);
+        }
 
         ImGuiMCP::Separator();
         widget_actor_editor_render();
@@ -94,6 +102,61 @@ namespace slavetats_ui {
         ImGuiMCP::End();
     }
 
+    void win_shader_1st_render() {
+        bool open = ImGuiMCP::Begin("[SlaveTats] Shader Props (1st)", nullptr,
+            ImGuiMCP::ImGuiWindowFlags_MenuBar | ImGuiMCP::ImGuiWindowFlags_NoCollapse | ImGuiMCP::ImGuiWindowFlags_NoTitleBar);
+        if (open) {
+            if (ImGuiMCP::BeginMenuBar()) {
+                ImGuiMCP::Text("[SlaveTats] Shader Props");
+                float barWidth = ImGuiMCP::GetWindowWidth();
+                float barHeight = ImGuiMCP::GetFrameHeight();
+                float textWidth = ImGuiMCP::CalcTextSize("[SlaveTats] Shader Props").x;
+
+                float closeButtonSize = barHeight;
+                float padding = ImGuiMCP::GetStyle()->ItemSpacing.x;
+
+                float closeButtonPos = barWidth - closeButtonSize - padding;
+                ImGuiMCP::SameLine(closeButtonPos);
+                ImGuiMCP::PushStyleVar(ImGuiMCP::ImGuiStyleVar_FramePadding, ImGuiMCP::ImVec2(0, 0));
+                if (ImGuiMCP::Button("X", ImGuiMCP::ImVec2(closeButtonSize, closeButtonSize))) {
+                    MCP_shader_1st_window->IsOpen = false;
+                }
+                ImGuiMCP::PopStyleVar();
+                ImGuiMCP::EndMenuBar();
+            }
+
+            widget_shader_1st_render();
+        }
+        ImGuiMCP::End();
+    }
+
+    void win_shader_3rd_render() {
+        bool open = ImGuiMCP::Begin("[SlaveTats] Shader Props (3rd)", nullptr,
+            ImGuiMCP::ImGuiWindowFlags_MenuBar | ImGuiMCP::ImGuiWindowFlags_NoCollapse | ImGuiMCP::ImGuiWindowFlags_NoTitleBar);
+        if (open) {
+            if (ImGuiMCP::BeginMenuBar()) {
+                ImGuiMCP::Text("[SlaveTats] Shader Props");
+                float barWidth = ImGuiMCP::GetWindowWidth();
+                float barHeight = ImGuiMCP::GetFrameHeight();
+                float textWidth = ImGuiMCP::CalcTextSize("[SlaveTats] Shader Props").x;
+
+                float closeButtonSize = barHeight;
+                float padding = ImGuiMCP::GetStyle()->ItemSpacing.x;
+
+                float closeButtonPos = barWidth - closeButtonSize - padding;
+                ImGuiMCP::SameLine(closeButtonPos);
+                ImGuiMCP::PushStyleVar(ImGuiMCP::ImGuiStyleVar_FramePadding, ImGuiMCP::ImVec2(0, 0));
+                if (ImGuiMCP::Button("X", ImGuiMCP::ImVec2(closeButtonSize, closeButtonSize))) {
+                    MCP_shader_3rd_window->IsOpen = false;
+                }
+                ImGuiMCP::PopStyleVar();
+                ImGuiMCP::EndMenuBar();
+            }
+
+            widget_shader_3rd_render();
+        }
+        ImGuiMCP::End();
+    }
 
     namespace  SlaveTatsUI {
 
@@ -108,42 +171,9 @@ namespace slavetats_ui {
             SKSEMenuFramework::AddSectionItem("SlaveTats", render_main);
             MCP_inspector_window = SKSEMenuFramework::AddWindow(win_inspector_render);
             MCP_field_editor_window = SKSEMenuFramework::AddWindow(win_field_editor_render);
-            
-            // 
-            //SKSEMenuFramework::AddSectionItem("Apply/Remove Tattoo", render_test);
-            //SKSEMenuFramework::AddWindow("Inspector", render_inspector);
-            //SKSEMenuFramework::AddWindow("Field Editor", render_field_editor);
-
-            /*
-            logger::info("Looking for CatMenu...");
-
-            auto result = CatMenu::RequestCatMenuAPI();
-            if (result.index() == 0)
-            {
-                auto catmenu_api = std::get<0>(result);
-
-                ImGuiMCP::SetCurrentContext(catmenu_api->GetContext());
-
-                RE::BSString menu_name2{ "SlaveTats: Apply/Remove Tattoo" };
-                catmenu_api->RegisterMenuDrawFunc(menu_name2, render_apply_remove);
-
-                RE::BSString menu_name1{ "SlaveTats: Inspector" };
-                catmenu_api->RegisterMenuDrawFunc(menu_name1, render_inspector);
-
-                RE::BSString menu_name3{ "SlaveTats: Field Editor" };
-                catmenu_api->RegisterMenuDrawFunc(menu_name3, render_field_editor);
-
-                logger::info("CatMenu integration succeed!");
-            }
-            else {
-                logger::warn("CatMenu integration failed! SlaveTatsGUI disabled. Error: {}", std::get<1>(result));
-                return;
-            }
-            */
-            
+            MCP_shader_1st_window = SKSEMenuFramework::AddWindow(win_shader_1st_render);
+            MCP_shader_3rd_window = SKSEMenuFramework::AddWindow(win_shader_3rd_render);
         }
     }
 }
-         
-
 

@@ -2,8 +2,9 @@
 
 #include <magic_enum_containers.hpp>
 #include "nioverride_utils.h"
-#include <tattoo_field_db.h>
-#include <editors.h>
+#include "tattoo_field_db.h"
+#include "editors.h"
+#include "node_utils.h"
 
 // Note: model and views are intended to be used only by the thread, which does the ImGui rendering,
 // and their is only one instance of each of the three views 'apply_remove', 'inspector' and 'field_editor',
@@ -215,6 +216,37 @@ namespace slavetats_ui {
 		
 		const std::optional<actor_overrides_t>& overrides();
 	};
+
+	namespace _shader_model {
+		enum class dirty_flags {
+			updated = 1,
+		};
+	}
+	class shader_model_t : public interests_manager< _shader_model::dirty_flags, shader_model_t>
+	{
+	public:
+		typedef _shader_model::dirty_flags dirty_flags;
+		using interests_manager<dirty_flags, shader_model_t>::interest_mask;
+		using interests_manager<dirty_flags, shader_model_t>::interest_handle;
+
+	private:
+		actor_model_t::interest_handle     actor_model_registered = 0;
+		slavetats_model_t::interest_handle slavetats_model_registered = 0;
+
+		read_actor_properties_proxy _prop_proxy;
+		actor_model_t* actor_model;
+		std::optional<actor_geometries_t> _shader_props;
+		bool _first_person;
+
+	public:
+		shader_model_t(actor_model_t* a_actor_model, bool a_first_person);
+		~shader_model_t();
+		void update();
+		void init();
+
+		const std::optional<actor_geometries_t>& shader_props();
+	};
+
 
 	namespace _applied_tattoos_model {
 		enum class dirty_flags {

@@ -1,4 +1,4 @@
-#include "win_inspector.h"
+// #include "win_inspector.h"
 #include "model_and_views.h"
 //#include "imgui.h"
 #include "SKSEMenuFramework.h"

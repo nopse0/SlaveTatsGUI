@@ -219,6 +219,55 @@ namespace slavetats_ui {
 
 	//#########################################################################################################
 
+	shader_model_t::shader_model_t(actor_model_t* a_actor_model, bool a_first_person) : actor_model(a_actor_model), _prop_proxy(a_first_person) {
+		actor_model_registered = actor_model->interest_register(
+			actor_model_t::interest_mask{
+				actor_model_t::dirty_flags::selected_actor
+			});
+		slavetats_model_registered = slavetats_model_t::get_instance().interest_register(
+			slavetats_model_t::interest_mask{
+				slavetats_model_t::dirty_flags::periodic_refresh
+			});
+		init();
+	}
+
+	void shader_model_t::init() {
+		auto actor = actor_model->get_actor();
+		if (actor) {
+			actor_geometries_t tmp;
+			if (_prop_proxy.get_value(actor->GetHandle(), tmp)) {
+				_shader_props.emplace(std::move(tmp));
+			}
+		}
+		else {
+			_shader_props.reset();
+		}
+		set_dirty(interest_mask{ dirty_flags::updated });
+	}
+
+	shader_model_t::~shader_model_t() {
+		actor_model->interest_unregister(actor_model_registered);
+		slavetats_model_t::get_instance().interest_unregister(slavetats_model_registered);
+	}
+
+	void shader_model_t::update() {
+		bool dirty_st = slavetats_model_t::get_instance().test_and_clear_dirty(slavetats_model_registered);
+		bool dirty_a = actor_model->test_and_clear_dirty(actor_model_registered);
+
+		bool refresh = dirty_st || dirty_a;
+
+		if (refresh) {
+			init();
+		}
+	}
+
+	const std::optional<actor_geometries_t>& shader_model_t::shader_props() {
+		update();
+		return _shader_props;
+	}
+
+	//#########################################################################################################
+
 	applied_tattoos_model_t::applied_tattoos_model_t(actor_model_t* a_actor_model) : actor_model(a_actor_model) {
 		actor_model_registered = actor_model->interest_register(
 			actor_model_t::interest_mask{

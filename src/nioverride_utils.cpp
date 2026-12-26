@@ -1,17 +1,17 @@
 #include "nioverride_utils.h"
-#include "nioverride_wrapper.h"
+#include "nioverride.h"
 //#include "imgui.h"
 #include "SKSEMenuFramework.h"
 #include "slavetats_util.h"
 #include "magic_enum.hpp"
 
+namespace NiOverride = slavetats_ng::nioverride;
+
 namespace slavetats_ui
 {
-	using namespace slavetats_ng::skee_wrapper;
-
 	void read_slot_overrides(RE::Actor* actor, bool is_female, tattoo_area area, int slot, ni_override_values& values) {
 		auto node_name = std::format("{} [ovl{}]", magic_enum::enum_name(area).data(), slot);
-		for (auto d : ni_override_definitions) {
+		for (const auto& d : ni_override_definitions) {
 			if (NiOverride::HasNodeOverride(actor, is_female, node_name.c_str(), d.first.key, d.first.index)) {
 				switch (d.second.type) {
 				case ni_override_type::ni_int:
@@ -43,5 +43,7 @@ namespace slavetats_ui
 			}
 		}
 	}
+
+
 
 }

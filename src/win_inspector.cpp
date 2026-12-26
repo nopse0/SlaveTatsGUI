@@ -1,6 +1,5 @@
 #include "win_inspector.h"
 
-//#include "imgui.h"
 #include "SKSEMenuFramework.h"
 #include "model_and_views.h"
 #include "combos.h"
@@ -85,38 +84,38 @@ namespace slavetats_ui {
 
 											ImGuiMCP::TableSetColumnIndex(1);
 											ImGuiMCP::TextUnformatted(std::format("{}", ovl.first.index).c_str());
-
+										
 											auto ovl_def = ni_override_definitions.find(ovl.first);
 											if (ovl_def != ni_override_definitions.end()) {
 												ImGuiMCP::TableSetColumnIndex(2);
 												ImGuiMCP::TextUnformatted(ovl_def->second.name);
-												switch (ovl_def->second.type) {
-												case ni_override_type::ni_int:
-													ImGuiMCP::TableSetColumnIndex(3);
-													ImGuiMCP::TextUnformatted("ni_int");
-													ImGuiMCP::TableSetColumnIndex(4);
-													ImGuiMCP::TextUnformatted(std::format("{}", std::get<int>(ovl.second)).c_str());
-													break;
-												case ni_override_type::ni_float:
-													ImGuiMCP::TableSetColumnIndex(3);
-													ImGuiMCP::TextUnformatted("ni_float");
-													ImGuiMCP::TableSetColumnIndex(4);
-													ImGuiMCP::TextUnformatted(std::format("{}", std::get<float>(ovl.second)).c_str());
-													break;
-												case ni_override_type::ni_string:
-													ImGuiMCP::TableSetColumnIndex(3);
-													ImGuiMCP::TextUnformatted("ni_string");
-													ImGuiMCP::TableSetColumnIndex(4);
-													ImGuiMCP::TextUnformatted(std::get<std::string>(ovl.second).c_str());
-													break;
-												case ni_override_type::ni_texture_set:
-													ImGuiMCP::TableSetColumnIndex(3);
-													ImGuiMCP::TextUnformatted("ni_texture_set");
-													ImGuiMCP::TableSetColumnIndex(4);
-													ImGuiMCP::TextUnformatted("??? texture set ???");
-													break;
-												}
+
+												ImGuiMCP::TableSetColumnIndex(3);
+												ImGuiMCP::TextUnformatted(magic_enum::enum_name(ovl_def->second.type).data());
+
+												ImGuiMCP::TableSetColumnIndex(4);
+												std::visit([&ovl](const auto& val) {
+													using T = std::decay_t<decltype(val)>;
+													if constexpr (std::is_same_v<T, std::monostate>) {
+														ImGuiMCP::TextDisabled("Null");
+													}
+													else if constexpr (std::is_same_v<T, int>) {
+														if (ovl.first.key == 0 || ovl.first.key == 7) {
+															ImGuiMCP::TextUnformatted(std::format("0x{:08X} ({})", static_cast<uint32_t>(val), val).c_str());
+														}
+														else {
+															ImGuiMCP::TextUnformatted(std::format("{}", val).c_str());
+														}
+													}
+													else if constexpr (std::is_same_v<T, float>) {
+														ImGuiMCP::TextUnformatted(std::format("{:.4f}", val).c_str());
+													}
+													else if constexpr (std::is_same_v<T, std::string>) {
+														ImGuiMCP::TextUnformatted(val.c_str());
+													}
+													}, ovl.second);
 											}
+								
 										}
 										ImGuiMCP::EndTable();
 									}

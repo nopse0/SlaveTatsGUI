@@ -1,7 +1,6 @@
 #include <SlaveTatsNG_Interface.h>
 #include "jcontainers_wrapper.h"
-#include "nioverride_wrapper.h"
-#include "config.h"
+#include "nioverride.h"
 #include "UI.h"
 #include "spdlog/cfg/helpers.h"
 #include "spdlog/sinks/sink.h"
@@ -26,37 +25,15 @@ namespace
 		spdlog::level::level_enum global_level = spdlog::level::info;
 		std::string               cfg_string = "";
 
-		/*if (a_ini.has_value()) {
-			CSimpleIniA& ini = *a_ini.value();
-			const char* global_level_str = ini.GetValue("Config", "LogLevel", "info");
-			logger::info("global_level_str = {}", global_level_str);
-			cfg_string = global_level_str;
+		logger::info("InitializeLogging no ini, using defaults");
+		cfg_string = "info";  // Fallback
 
-			const char* default_pattern = "[%T.%f] [%=5t] [%n] [%L] %v";
-			const char* custom_pattern = ini.GetValue("Config", "LogPatternFormat", default_pattern);
-			spdlog::set_pattern(custom_pattern);
-
-			// 2. Alle Custom-Logger aus der Sektion [LogLevels] auslesen
-			CSimpleIniA::TNamesDepend keys;
-			if (ini.GetAllKeys("LogLevels", keys)) {
-				for (const auto& key : keys) {
-					const char* custom_level = ini.GetValue("LogLevels", key.pItem, "info");
-					// Format anfügen: ,logger_name=level
-					cfg_string += std::format(",{}={}", key.pItem, custom_level);
-				}
+		// Fallback-Pattern für den Fehlerfall
+		if (auto def_logger = spdlog::default_logger()) {
+			for (auto& sink : def_logger->sinks()) {
+				sink->set_pattern("[%T.%f] [%n] [%L] %v");
 			}
 		}
-		else {*/
-			logger::info("InitializeLogging no ini, using defaults");
-			cfg_string = "info";  // Fallback
-
-			// Fallback-Pattern für den Fehlerfall
-			if (auto def_logger = spdlog::default_logger()) {
-				for (auto& sink : def_logger->sinks()) {
-					sink->set_pattern("[%T.%f] [%n] [%L] %v");
-				}
-			}
-		//}
 
 		// 3. Magierunde: spdlog konfigurieren!
 		// Übergibt z.B.: "info,event_chain=debug,network=err"
@@ -64,8 +41,6 @@ namespace
 		spdlog::cfg::helpers::load_levels(cfg_string);
 
 	}
-
-
 
 	void messaging_hook(SKSE::MessagingInterface::Message* a_message)
 	{
@@ -106,7 +81,8 @@ namespace
 		case SKSE::MessagingInterface::kDataLoaded:
 		{
 			slavetats_ng::jcwrapper::JCWrapper::get_instance().Init();
-			slavetats_ng::skee_wrapper::NiOverride::Init();
+			slavetats_ng::nioverride::detail::init();
+			slavetats_ng::skee::detail::init();
 		}
 			break;
 
@@ -122,11 +98,6 @@ namespace
 	}
 }
 
-namespace slavetats_ng
-{
-	const char* const config_file = "data/skse/plugins/SlaveTatsNG/SlaveTatsNG.ini";
-}
-
 extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
@@ -134,27 +105,6 @@ extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface*
 	InitializeLoggers();
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
-
-	CSimpleIniA ini;
-	SI_Error rc = ini.LoadFile(slavetats_ng::config_file);
-	logger::info("Load {}, result = {}", slavetats_ng::config_file, rc);
-	auto config = &slavetats_ng::config::Config::get_instance();
-	logger::info("default blank_texture_name = {}", config->blank_texture_name);
-	spdlog::level::level_enum level = spdlog::level::info;
-	if (rc == SI_OK) {
-		//InitializeLoggers(&ini);
-		config->skee_dll_name = ini.GetValue("Config", "skeeDllName", config->skee_dll_name.c_str());
-		config->blank_texture_name = ini.GetValue("Config", "blankTextureName", config->blank_texture_name.c_str());
-		std::string vmHookStr = ini.GetValue("Config", "vmHook", config->use_vmhook ? "true" : "false");
-		config->use_vmhook = (vmHookStr == "true" || vmHookStr == "1");
-	}
-	logger::info("skee_dll_name {}, blank_texture_name {}, use_vmhook {}",
-		config->skee_dll_name,
-		config->blank_texture_name,
-		config->use_vmhook
-		//config->slavetats_compatibility
-	);
-
 
 	const auto messaging = SKSE::GetMessagingInterface();
 	messaging->RegisterListener(messaging_hook);

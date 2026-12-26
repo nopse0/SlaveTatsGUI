@@ -2,9 +2,10 @@
 
 #include "frozen/map.h"
 #include "frozen/unordered_map.h"
-#include "nioverride_wrapper.h"
+#include "nioverride.h"
 #include "magic_enum.hpp"
 
+namespace NiOverride = slavetats_ng::nioverride;
 
 namespace slavetats_ui {
 
@@ -20,16 +21,16 @@ namespace slavetats_ui {
 		int num_slots = 0;
 		switch (area) {
 		case tattoo_area::BODY:
-			num_slots = slavetats_ng::skee_wrapper::NiOverride::GetNumBodyOverlays();
+			num_slots = NiOverride::GetNumBodyOverlays();
 			break;
 		case  tattoo_area::FACE:
-			num_slots = slavetats_ng::skee_wrapper::NiOverride::GetNumFaceOverlays();
+			num_slots = NiOverride::GetNumFaceOverlays();
 			break;
 		case  tattoo_area::FEET:
-			num_slots = slavetats_ng::skee_wrapper::NiOverride::GetNumFeetOverlays();
+			num_slots = NiOverride::GetNumFeetOverlays();
 			break;
 		case  tattoo_area::HANDS:
-			num_slots = slavetats_ng::skee_wrapper::NiOverride::GetNumHandsOverlays();
+			num_slots = NiOverride::GetNumHandOverlays();
 			break;
 		}
 		return num_slots;
@@ -106,7 +107,7 @@ namespace slavetats_ui {
 		{{ 24, -1 }, { ni_override_type::ni_float, "ControllerPhase" }}
 	};
 	
-	using ni_override_value = std::variant<int, float, std::string>;
+	using ni_override_value = std::variant<std::monostate, int, float, std::string>;
 
 	using ni_override_values = std::map< ni_override_key, ni_override_value >;
 
