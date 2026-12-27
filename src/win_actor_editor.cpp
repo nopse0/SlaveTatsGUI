@@ -2,7 +2,7 @@
 #include "model_and_views.h"
 //#include "imgui.h"
 #include "SKSEMenuFramework.h"
-#include <magic_enum.hpp>
+#include <magic_enum/magic_enum.hpp>
 #include "slavetats_util.h"
 #include "slavetatsng_interface.h"
 #include "imgui_utils.h"

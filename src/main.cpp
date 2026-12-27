@@ -4,6 +4,13 @@
 #include "UI.h"
 #include "spdlog/cfg/helpers.h"
 #include "spdlog/sinks/sink.h"
+#include "config.h"
+#include "glaze/glaze.hpp"
+
+namespace slavetats_ui
+{
+	const char* const config_file = "data/skse/plugins/SlaveTatsNG/SlaveTatsGUI.json";
+}
 
 namespace
 {
@@ -20,26 +27,23 @@ namespace
 		return pluginName;
 	}
 
-	void InitializeLoggers()
+	void InitializeLoggers(const slavetats_ui::config::ConfigData& cfg)
 	{
-		spdlog::level::level_enum global_level = spdlog::level::info;
-		std::string               cfg_string = "";
+		spdlog::set_pattern(cfg.logPatternFormat);
 
-		logger::info("InitializeLogging no ini, using defaults");
-		cfg_string = "info";  // Fallback
-
-		// Fallback-Pattern f¸r den Fehlerfall
-		if (auto def_logger = spdlog::default_logger()) {
-			for (auto& sink : def_logger->sinks()) {
-				sink->set_pattern("[%T.%f] [%n] [%L] %v");
-			}
+		std::string cfg_string = cfg.logLevel;
+		for (const auto& [logger_name, level] : cfg.logLevels) {
+			cfg_string += std::format(",{}={}", logger_name, level);
 		}
 
-		// 3. Magierunde: spdlog konfigurieren!
-		// ‹bergibt z.B.: "info,event_chain=debug,network=err"
-		logger::info("InitializeLoggers cfg_string = {}", cfg_string);
 		spdlog::cfg::helpers::load_levels(cfg_string);
 
+		auto flush_level = spdlog::level::from_str(cfg.logFlushLevel);
+		spdlog::flush_on(flush_level);
+
+		logger::info("Log level of global logger: '{}', flush level of all loggers: '{}'",
+			spdlog::level::to_string_view(spdlog::default_logger()->level()),
+			spdlog::level::to_string_view(spdlog::default_logger()->flush_level()));
 	}
 
 	void messaging_hook(SKSE::MessagingInterface::Message* a_message)
@@ -98,11 +102,66 @@ namespace
 	}
 }
 
+bool load_config(const std::string& path, slavetats_ui::config::ConfigData& cfg)
+{
+	const std::filesystem::path config_path{ path };
+	std::error_code             fs_error;
+
+	if (!std::filesystem::exists(config_path, fs_error)) {
+		if (fs_error) {
+			logger::error("Failed to check config file {}: {}", path, fs_error.message());
+			return false;
+		}
+
+		// cfg enth√§lt hier die Standardwerte aus ConfigData.
+		if (!config_path.parent_path().empty()) {
+			std::filesystem::create_directories(config_path.parent_path(), fs_error);
+			if (fs_error) {
+				logger::error("Failed to create config directory for {}: {}", path, fs_error.message());
+				return true;  // Standardwerte trotzdem verwenden
+			}
+		}
+
+		std::string         buffer;
+		constexpr glz::opts write_options{
+			.prettify = true
+		};
+
+		if (auto ec = glz::write_file_json<write_options>(cfg, path, buffer); ec) {
+			logger::error("Failed to write default config {}: {}", path, glz::format_error(ec, buffer));
+		}
+		else {
+			logger::info("Created default config: {}", path);
+		}
+
+		return true;
+	}
+
+	std::string         buffer;
+	constexpr glz::opts read_options{
+		.comments = true,
+		.error_on_unknown_keys = false
+	};
+
+	if (auto ec = glz::read_file_json<read_options>(cfg, path, buffer); ec) {
+		logger::error("Failed to parse {}: {}", path, glz::format_error(ec, buffer));
+		return false;
+	}
+
+	return true;
+}
+
 extern "C" __declspec(dllexport) bool SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 
-	InitializeLoggers();
+	slavetats_ui::config::ConfigData cfg;
+	if (load_config(slavetats_ui::config_file, cfg))
+		slavetats_ui::config::Config::get_instance().data = cfg;
+	else
+		logger::error("Parsing failed, using default configuration");
+
+	InitializeLoggers(slavetats_ui::config::Config::get_instance().data);
 
 	logger::info("Game version : {}", a_skse->RuntimeVersion().string());
 

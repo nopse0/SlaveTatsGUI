@@ -3,7 +3,7 @@
 #include "frozen/map.h"
 #include "frozen/unordered_map.h"
 #include "nioverride.h"
-#include "magic_enum.hpp"
+#include "magic_enum/magic_enum.hpp"
 
 namespace NiOverride = slavetats_ng::nioverride;
 

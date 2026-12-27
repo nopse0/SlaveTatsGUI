@@ -5,7 +5,7 @@
 #include "combos.h"
 #include "tattoo_field_db.h"
 #include "editors.h"
-#include "magic_enum_all.hpp"
+#include "magic_enum/magic_enum_all.hpp"
 #include "imgui_utils.h"
 
 namespace slavetats_ui {

@@ -3,7 +3,7 @@
 //#include "imgui.h"
 #include "SKSEMenuFramework.h"
 #include "slavetats_util.h"
-#include "magic_enum.hpp"
+#include "magic_enum/magic_enum.hpp"
 
 namespace NiOverride = slavetats_ng::nioverride;
 

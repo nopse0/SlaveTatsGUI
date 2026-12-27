@@ -1,6 +1,6 @@
 #pragma once
 
-#include <magic_enum_containers.hpp>
+#include <magic_enum/magic_enum_containers.hpp>
 #include "nioverride_utils.h"
 #include "tattoo_field_db.h"
 #include "editors.h"
