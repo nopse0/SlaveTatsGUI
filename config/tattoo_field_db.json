@@ -118,9 +118,9 @@
 		"type": "j_string",
 		"range": "texture_name",
 		"editable": false
-	},
+	}
 
-
+	/* Fields from "Dibellan Defender"
 	"dibellan_armor": {
 		"name": "dibellan_armor",
 		"type": "j_int",
@@ -199,6 +199,6 @@
 		"range": "unconstrained",
 		"editable": true
 	}
-
+	*/
 
 }
